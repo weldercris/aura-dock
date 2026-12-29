@@ -108,11 +108,10 @@ internal sealed class GlassRenderer(IWallpaperSource wallpaper)
 
     private static Rect GetCoverBounds(BitmapSource source, Rect region)
     {
-        var screenWidth = PrimaryScreen.Width;
-        var screenHeight = PrimaryScreen.Height;
-        var scale = Math.Max(screenWidth / source.PixelWidth, screenHeight / source.PixelHeight);
+        var screen = ScreenAreas.Find(region);
+        var scale = Math.Max(screen.Width / source.PixelWidth, screen.Height / source.PixelHeight);
         var width = source.PixelWidth * scale;
         var height = source.PixelHeight * scale;
-        return new Rect(((screenWidth - width) / 2) - region.X, ((screenHeight - height) / 2) - region.Y, width, height);
+        return new Rect(screen.X + ((screen.Width - width) / 2) - region.X, screen.Y + ((screen.Height - height) / 2) - region.Y, width, height);
     }
 }

@@ -98,7 +98,7 @@ internal sealed class CompositionRoot : IDisposable
 
         nativeSnapBar = new NativeSnapBar(Folder);
         transfers = new TransferMonitor(Folder.Log);
-        WindowPlatform.Attach(new WindowSurfaces(), new Pointer(), new ScreenMeter());
+        WindowPlatform.Attach(new WindowSurfaces(), new Pointer(), new ScreenMeter(), new Screens());
         var core = new CoreServices(Folder);
         background = new BackgroundServices(core);
         var windows = core.Windows;
@@ -139,6 +139,8 @@ internal sealed class CompositionRoot : IDisposable
         var files = new FilesController(filesServices, themes, iconLoader, popups, terminal, windowMotion);
         var widgets = new WidgetServices(new JsonWidgetRepository(Folder), new MediaControl(), CoreServices.CreateLoadSources(), glass, systemWindows.ShowTaskManager);
         var placement = new WindowPlacement();
+        var reservations = new ScreenReservations();
+        var clearDockSide = new ClearDockSide(placement);
         Shell = new ShellController(
             themes,
             dockEntries,
@@ -170,7 +172,7 @@ internal sealed class CompositionRoot : IDisposable
             previews,
             new ShellShortcuts(Folder.Log),
             new OverviewController(new GetOverviewWindows(windows), windows, windowMotion, popups, glass, iconLoader, core.Thumbnails),
-            new ClearDockSide(placement),
+            clearDockSide,
             new WindowPickerController(windowMotion, iconLoader, previews, core.Thumbnails),
             styles,
             new ShowDesktop(windows, new WindowCommands()),
@@ -180,7 +182,8 @@ internal sealed class CompositionRoot : IDisposable
             glass,
             icons,
             Folder,
-            new ScreenReservations());
+            reservations,
+            new SecondaryDocks(reservations, clearDockSide, icons, glass));
     }
 
     public ConfigurationFolder Folder { get; }

@@ -9,13 +9,22 @@ namespace AuraDock.Infrastructure.Shell;
 
 public sealed class Taskbar(ConfigurationFolder folder) : ITaskbar
 {
+    private const string OtherScreensClass = "Shell_SecondaryTrayWnd";
     private const int GetState = 4;
     private const int SetState = 10;
     private const nint AutoHide = 1;
 
-    public void Hide() => SetVisible(false);
+    public void Hide(bool onAllScreens)
+    {
+        SetVisible(Find(), false);
+        SetOthersVisible(!onAllScreens);
+    }
 
-    public void Show() => SetVisible(true);
+    public void Show()
+    {
+        SetVisible(Find(), true);
+        SetOthersVisible(true);
+    }
 
     // The original choice is kept in a file, so it comes back even if Aura Dock was closed by force before.
     public void FreeSpace() => Try(() =>
@@ -48,9 +57,14 @@ public sealed class Taskbar(ConfigurationFolder folder) : ITaskbar
 
     private static AppBarData CreateData(nint parameter) => new() { Length = Marshal.SizeOf<AppBarData>(), Window = Find(), Parameter = parameter };
 
-    private static void SetVisible(bool visible)
+    private static void SetOthersVisible(bool visible)
     {
-        var taskbar = Find();
+        nint taskbar = 0;
+        while ((taskbar = User32.FindWindowExW(0, taskbar, OtherScreensClass, null)) != 0) SetVisible(taskbar, visible);
+    }
+
+    private static void SetVisible(nint taskbar, bool visible)
+    {
         if (taskbar == 0 || User32.IsWindowVisible(taskbar) == visible) return;
         User32.ShowWindow(taskbar, visible ? User32.ShowCommand : User32.HideCommand);
     }

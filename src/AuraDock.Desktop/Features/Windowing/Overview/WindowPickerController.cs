@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Threading;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Windowing.Previews;
 using AuraDock.Domain.Docking;
 using AuraDock.Domain.Theming;
@@ -31,6 +32,7 @@ internal sealed class WindowPickerController(IWindowCommands commands, IconLoade
 
         var picker = new WindowPicker(theme, scale, icons, previews, thumbnails);
         var place = PopupPlacement.BesideDock(anchor, theme.Dock.Position);
+        var screenWidth = ScreenAreas.Find(anchor).Width;
         current = picker;
         shown = entry;
         picker.Deactivated += (_, _) => dismissal.Record();
@@ -39,13 +41,13 @@ internal sealed class WindowPickerController(IWindowCommands commands, IconLoade
             if (current == picker) current = null;
         };
         picker.WindowChosen += window => WindowChosen?.Invoke(window);
-        picker.CloseRequested += window => CloseWindow(picker, window, getWindows, place);
-        picker.Show(getWindows(), place);
+        picker.CloseRequested += window => CloseWindow(picker, window, getWindows, place, screenWidth);
+        picker.Show(getWindows(), place, screenWidth);
     }
 
     public void Close() => current?.CloseOnce();
 
-    private void CloseWindow(WindowPicker picker, AppWindow window, Func<IReadOnlyList<AppWindow>> getWindows, Func<Size, Point> place)
+    private void CloseWindow(WindowPicker picker, AppWindow window, Func<IReadOnlyList<AppWindow>> getWindows, Func<Size, Point> place, double screenWidth)
     {
         commands.Close(window);
         var timer = new DispatcherTimer { Interval = CloseDelay };
@@ -54,7 +56,7 @@ internal sealed class WindowPickerController(IWindowCommands commands, IconLoade
             timer.Stop();
             if (current != picker) return;
             var remaining = getWindows();
-            if (remaining.Count > 0) picker.Show(remaining, place);
+            if (remaining.Count > 0) picker.Show(remaining, place, screenWidth);
             else picker.CloseOnce();
         };
         timer.Start();

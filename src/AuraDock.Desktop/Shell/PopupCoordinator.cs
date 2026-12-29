@@ -2,6 +2,7 @@ using System.Windows;
 using AuraDock.Desktop.Common.Drawing;
 using AuraDock.Desktop.Common.Icons;
 using AuraDock.Desktop.Common.Popups;
+using AuraDock.Desktop.Common.Windowing;
 using AuraDock.Desktop.Features.Launcher;
 using AuraDock.Desktop.Features.Menus;
 using AuraDock.Desktop.Features.Panels.Calendar;
@@ -125,14 +126,16 @@ internal sealed class PopupCoordinator : IDisposable
             Theme.HasPanel);
     }
 
-    public void ShowLauncher()
+    // Without a dock to open from, it opens on the main screen.
+    public void ShowLauncher(FrameworkElement? anchor = null)
     {
         if (!Theme.Launcher.Enabled)
         {
             nativePanels.OpenStartMenu();
             return;
         }
-        host.Toggle(PopupKind.Launcher, CreateLauncher, Theme, size => LauncherSurface.Place(size, Theme), true);
+        var screen = anchor is null ? ScreenAreas.Main : ScreenAreas.Find(anchor);
+        host.Toggle(PopupKind.Launcher, () => CreateLauncher(screen), Theme, size => LauncherSurface.Place(size, Theme, screen), true);
     }
 
     public void ShowSearch()
@@ -178,8 +181,8 @@ internal sealed class PopupCoordinator : IDisposable
         return new LauncherView(library, theme, icons, CreateLauncherActions(close), search);
     }
 
-    private FrameworkElement CreateLauncher() =>
-        LauncherSurface.Create(new LauncherView(library, Theme, icons, CreateLauncherActions(host.Close)), Theme, glass);
+    private FrameworkElement CreateLauncher(Rect screen) =>
+        LauncherSurface.Create(new LauncherView(library, Theme, icons, CreateLauncherActions(host.Close)), Theme, glass, screen);
 
     private LauncherActions CreateLauncherActions(Action close)
     {

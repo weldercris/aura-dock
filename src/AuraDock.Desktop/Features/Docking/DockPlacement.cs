@@ -10,33 +10,34 @@ internal static class DockPlacement
     private const double LabelRoom = 60;
     private const double SideLabelRoom = 240;
 
-    public static Rect GetWindowBounds(ShellTheme theme)
+    // The top bar is only on the main screen, which is the one used when there is no other.
+    public static Rect GetWindowBounds(ShellTheme theme, Rect? otherScreen = null)
     {
-        var width = PrimaryScreen.Width;
-        var height = PrimaryScreen.Height;
+        var screen = otherScreen ?? ScreenAreas.Main;
+        var barRoom = otherScreen is null ? theme.BarRoom : 0;
         var dock = theme.Dock;
         var depth = dock.EffectiveMagnifiedSize + dock.EdgeDistance + theme.Animation.BounceHeight + 18;
 
         if (dock.Position == DockPosition.Bottom)
         {
             var windowHeight = depth + LabelRoom;
-            return new Rect(0, height - windowHeight, width, windowHeight);
+            return new Rect(screen.Left, screen.Bottom - windowHeight, screen.Width, windowHeight);
         }
 
         var windowWidth = depth + SideLabelRoom;
-        var left = dock.Position == DockPosition.Left ? 0 : width - windowWidth;
-        return new Rect(left, theme.BarRoom, windowWidth, height - theme.BarRoom);
+        var left = dock.Position == DockPosition.Left ? screen.Left : screen.Right - windowWidth;
+        return new Rect(left, screen.Top + barRoom, windowWidth, screen.Height - barRoom);
     }
 
-    public static Rect GetGlassRegion(ShellTheme theme)
+    public static Rect GetGlassRegion(ShellTheme theme, Rect? otherScreen = null)
     {
-        var window = GetWindowBounds(theme);
+        var window = GetWindowBounds(theme, otherScreen);
         var dock = theme.Dock;
         return dock.Position switch
         {
-            DockPosition.Left => new Rect(dock.EdgeDistance, window.Y, dock.Thickness, window.Height),
+            DockPosition.Left => new Rect(window.X + dock.EdgeDistance, window.Y, dock.Thickness, window.Height),
             DockPosition.Right => new Rect(window.Right - dock.EdgeDistance - dock.Thickness, window.Y, dock.Thickness, window.Height),
-            _ => new Rect(theme.HasPanel ? dock.EdgeDistance : 0, window.Bottom - dock.EdgeDistance - dock.Thickness, window.Width - (theme.HasPanel ? 2 * dock.EdgeDistance : 0), dock.Thickness)
+            _ => new Rect(window.X + (theme.HasPanel ? dock.EdgeDistance : 0), window.Bottom - dock.EdgeDistance - dock.Thickness, window.Width - (theme.HasPanel ? 2 * dock.EdgeDistance : 0), dock.Thickness)
         };
     }
 

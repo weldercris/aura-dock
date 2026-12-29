@@ -40,6 +40,7 @@ internal static class SettingsCatalog
         [
             ChoiceSetting.Create(T("Position"), t => t.Dock.Position, (t, v) => t with { Dock = t.Dock with { Position = v } },
                 [(T("Bottom"), DockPosition.Bottom), (T("Left"), DockPosition.Left), (T("Right"), DockPosition.Right)]),
+            new ToggleSetting(T("Show on all monitors"), t => t.Dock.ShowOnAllScreens, (t, v) => t with { Dock = t.Dock with { ShowOnAllScreens = v } }, T("The bar with the clock and the tray stays on the main one.")),
             ChoiceSetting.Create(T("Shape on the side"), t => t.Dock.SideShape, (t, v) => t with { Dock = t.Dock with { SideShape = v } },
                 [(T("From the style"), DockSideShape.Automatic), (T("Whole side"), DockSideShape.WholeSide), (T("Floating"), DockSideShape.Floating)], T("In GNOME and KDE, the dock takes the whole side.")),
             new RangeSetting(T("Icon size"), 24, 96, 1, "px", t => t.Dock.IconSize, (t, v) => t with { Dock = t.Dock with { IconSize = v } }),

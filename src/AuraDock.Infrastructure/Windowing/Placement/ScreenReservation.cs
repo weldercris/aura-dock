@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AuraDock.Domain.Windowing;
 using AuraDock.Infrastructure.Native.Display;
 using AuraDock.Infrastructure.Native.Drawing;
 using AuraDock.Infrastructure.Native.Libraries;
@@ -8,7 +9,7 @@ using AuraDock.UseCases.Windowing.Placement;
 
 namespace AuraDock.Infrastructure.Windowing.Placement;
 
-internal sealed class ScreenReservation(nint window) : IScreenReservation
+internal sealed class ScreenReservation(nint window, ScreenRect? screen) : IScreenReservation
 {
     private const int CallbackMessage = 0x0401;
     private const uint PrimaryMonitor = 1;
@@ -34,17 +35,18 @@ internal sealed class ScreenReservation(nint window) : IScreenReservation
     // Asks the system directly, because what WPF knows about the free area can be old.
     public bool IsHonored(out string freeArea)
     {
+        var center = screen is { } other ? new NativePoint { X = (int)other.CenterX, Y = (int)other.CenterY } : new NativePoint();
         var monitor = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        User32.GetMonitorInfoW(User32.MonitorFromPoint(new NativePoint(), PrimaryMonitor), ref monitor);
+        User32.GetMonitorInfoW(User32.MonitorFromPoint(center, PrimaryMonitor), ref monitor);
         var area = monitor.WorkArea;
         freeArea = $"{area.Left},{area.Top} a {area.Right},{area.Bottom}";
         if (current is not { Thickness: > 0 } place) return true;
         var distance = place.Edge switch
         {
-            ScreenEdge.Left => area.Left,
-            ScreenEdge.Top => area.Top,
-            ScreenEdge.Right => User32.GetSystemMetrics(User32.ScreenWidthMetric) - area.Right,
-            _ => User32.GetSystemMetrics(User32.ScreenHeightMetric) - area.Bottom
+            ScreenEdge.Left => area.Left - monitor.Bounds.Left,
+            ScreenEdge.Top => area.Top - monitor.Bounds.Top,
+            ScreenEdge.Right => monitor.Bounds.Right - area.Right,
+            _ => monitor.Bounds.Bottom - area.Bottom
         };
         return Math.Abs(distance - place.Thickness) <= 1;
     }
@@ -64,16 +66,16 @@ internal sealed class ScreenReservation(nint window) : IScreenReservation
         isActive = true;
 
         data.Edge = (int)edge;
-        data.Bounds = new NativeRect
-        {
-            Right = User32.GetSystemMetrics(User32.ScreenWidthMetric),
-            Bottom = User32.GetSystemMetrics(User32.ScreenHeightMetric)
-        };
+        data.Bounds = GetScreenBounds();
         Trim(ref data, edge, thickness);
         AppBar.Send(Shell32.QueryAppBarPosition, ref data);
         Trim(ref data, edge, thickness);
         AppBar.Send(Shell32.SetAppBarPosition, ref data);
     }
+
+    private NativeRect GetScreenBounds() => screen is { } other
+        ? new NativeRect { Left = (int)other.Left, Top = (int)other.Top, Right = (int)other.Right, Bottom = (int)other.Bottom }
+        : new NativeRect { Right = User32.GetSystemMetrics(User32.ScreenWidthMetric), Bottom = User32.GetSystemMetrics(User32.ScreenHeightMetric) };
 
     private void Release()
     {

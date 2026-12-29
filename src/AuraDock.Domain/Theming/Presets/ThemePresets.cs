@@ -44,6 +44,7 @@ public static class ThemePresets
 
     public static ShellTheme Apply(ThemePreset preset, ShellTheme current) => preset.Theme with
     {
+        Dock = preset.Theme.Dock with { ShowOnAllScreens = current.Dock.ShowOnAllScreens },
         Files = preset.Theme.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden, ShowTransfers = current.Files.ShowTransfers }
     };
 

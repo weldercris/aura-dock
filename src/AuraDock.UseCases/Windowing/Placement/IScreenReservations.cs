@@ -1,6 +1,9 @@
+using AuraDock.Domain.Windowing;
+
 namespace AuraDock.UseCases.Windowing.Placement;
 
 public interface IScreenReservations
 {
-    IScreenReservation Create(nint window);
+    // Without a screen, the strip is on the main one.
+    IScreenReservation Create(nint window, ScreenRect? screen = null);
 }

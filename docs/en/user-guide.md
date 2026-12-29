@@ -28,7 +28,7 @@ Dates, hours and numbers follow the region of Windows, which can be changed in *
 
 ## Styles
 
-In **Customize theme** > **System style**, or in the menu of the dock, choose between **macOS**, **Linux (GNOME)** and **Linux (KDE)**. The change is immediate, and each style remembers its own adjustments. Favorites, hidden apps, the shortcuts you turned off and the desktop are shared.
+In **Customize theme** > **System style**, or in the menu of the dock, choose between **macOS**, **Linux (GNOME)** and **Linux (KDE)**. The change is immediate, and each style remembers its own adjustments. Favorites, hidden apps, the shortcuts you turned off, the desktop and the choice to show the dock on all monitors are shared.
 
 - **macOS** has a clear bar, colored window buttons on the left, a dock that magnifies, the apps in a panel in the middle of the screen, and quick settings in loose pieces of glass.
 - **GNOME** has a black bar with the clock in the middle, window buttons on the right, a dock that does not magnify with the Apps button at the end, and the calendar next to the notifications.
@@ -293,7 +293,8 @@ Buttons with **Windows ↗** open the original page, because Microsoft does not 
 
 ## Known limits
 
-- Only the main screen has the dock and the bar.
+- Only the main screen has the bar with the clock and the tray. To have the dock on all of them, turn on **Customize theme** > **Dock** > **Show on all monitors**.
+- With a different scale on each monitor, the menus and panels opened from the dock can appear out of place outside the main one.
 - The whole header is replaced only in apps with the standard title bar. In apps that draw their own, such as browsers and VS Code, only the buttons change. Apps that run as administrator stay as they are.
 - The minimize animation works on the main screen. When the window comes back by Alt+Tab, it appears directly.
 - A minimized window goes to its own thumbnail in the dock. With **Show minimized windows** turned off in **Customize theme**, it goes to the icon of its app.

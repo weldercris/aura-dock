@@ -30,6 +30,7 @@ internal static class User32
     public const uint OwnerRelation = 4;
 
     public delegate bool EnumWindowsCallback(nint window, nint parameter);
+    public delegate bool EnumMonitorsCallback(nint monitor, nint context, nint bounds, nint parameter);
     public delegate void WindowEventCallback(nint hook, uint eventType, nint window, int objectId, int childId, uint thread, uint time);
 
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsCallback callback, nint parameter);
@@ -97,6 +98,7 @@ internal static class User32
     [DllImport("user32.dll")] public static extern bool ClientToScreen(nint window, ref NativePoint point);
     [DllImport("user32.dll")] public static extern bool IsWindowEnabled(nint window);
     [DllImport("user32.dll")] public static extern bool IsWindowArranged(nint window);
+    [DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(nint context, nint clip, EnumMonitorsCallback callback, nint parameter);
     [DllImport("user32.dll")] public static extern nint MonitorFromWindow(nint window, uint flags);
     [DllImport("user32.dll")] public static extern bool GetMonitorInfoW(nint monitor, ref MonitorInfo info);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out NativePoint point);

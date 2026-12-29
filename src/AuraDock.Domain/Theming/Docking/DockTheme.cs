@@ -5,6 +5,7 @@ namespace AuraDock.Domain.Theming.Docking;
 public sealed record DockTheme
 {
     public DockPosition Position { get; init; } = DockPosition.Bottom;
+    public bool ShowOnAllScreens { get; init; }
     public DockSideShape SideShape { get; init; } = DockSideShape.Automatic;
     public double IconSize { get; init; } = 50;
     public bool Magnify { get; init; } = true;

@@ -28,7 +28,7 @@ Datas, horas e números seguem a região do Windows, que pode ser mudada em **Co
 
 ## Estilos
 
-Em **Personalizar tema** > **Estilo do sistema**, ou no menu do dock, escolha entre **macOS**, **Linux (GNOME)** e **Linux (KDE)**. A troca é na hora, e cada estilo guarda os próprios ajustes. Favoritos, apps escondidos, os atalhos que você desligou e a área de trabalho valem para todos.
+Em **Personalizar tema** > **Estilo do sistema**, ou no menu do dock, escolha entre **macOS**, **Linux (GNOME)** e **Linux (KDE)**. A troca é na hora, e cada estilo guarda os próprios ajustes. Favoritos, apps escondidos, os atalhos que você desligou, a área de trabalho e a escolha de mostrar o dock em todos os monitores valem para todos.
 
 - O **macOS** traz barra transparente, botões coloridos à esquerda da janela, dock com ampliação, os apps em um painel no meio da tela e ajustes rápidos em peças de vidro soltas.
 - O **GNOME** traz barra preta com relógio no centro, botões da janela à direita, dock sem ampliação com o botão Apps no fim e calendário ao lado das notificações.
@@ -293,7 +293,8 @@ Botões com **Windows ↗** abrem a página original, porque a Microsoft não pe
 
 ## Limites conhecidos
 
-- Só o monitor principal tem o dock e a barra.
+- Só o monitor principal tem a barra com o relógio e a bandeja. Para ter o dock em todos, ligue **Personalizar tema** > **Dock** > **Mostrar em todos os monitores**.
+- Com uma escala diferente em cada monitor, os menus e painéis abertos pelo dock podem aparecer fora do lugar nos que não são o principal.
 - O header inteiro só é trocado nos apps com a barra de título padrão. Nos que desenham o próprio, como navegadores e VS Code, só os botões mudam. Apps abertos como administrador ficam como estão.
 - A animação de minimizar vale no monitor principal. Quando a janela volta por Alt+Tab, aparece direto.
 - A janela minimizada vai para a própria miniatura no dock. Com **Mostrar janelas minimizadas** desligado em **Personalizar tema**, ela vai para o ícone do app.
