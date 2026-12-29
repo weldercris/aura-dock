@@ -12,9 +12,10 @@ public sealed class StyleSwitcher(IStyleRepository styles)
         return KeepPersonalChoices(styles.Load(style) ?? ThemePresets.Get(style)[0].Theme, current);
     }
 
-    // Lists of apps, favorites and the desktop belong to the person, not to the look.
+    // Lists of apps, favorites, the desktop and the monitors in use belong to the person, not to the look.
     private static ShellTheme KeepPersonalChoices(ShellTheme next, ShellTheme current) => next with
     {
+        Dock = next.Dock with { ShowOnAllScreens = current.Dock.ShowOnAllScreens },
         TopBar = next.TopBar with { HiddenTrayApps = current.TopBar.HiddenTrayApps },
         Header = next.Header with { ExcludedApps = current.Header.ExcludedApps, UnpinnedApps = current.Header.UnpinnedApps },
         Files = next.Files with { Favorites = current.Files.Favorites, ShowHidden = current.Files.ShowHidden, ShowTransfers = current.Files.ShowTransfers },

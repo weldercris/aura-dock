@@ -63,11 +63,11 @@ internal sealed class WindowPicker : Window
     public event Action<AppWindow>? WindowChosen;
     public event Action<AppWindow>? CloseRequested;
 
-    public void Show(IReadOnlyList<AppWindow> windows, Func<Size, Point> place)
+    public void Show(IReadOnlyList<AppWindow> windows, Func<Size, Point> place, double screenWidth)
     {
         Clear();
         var isColumn = theme.Dock.Position != DockPosition.Bottom;
-        var layout = PickerLayout.Create(windows.Select(GetShape).ToList(), PrimaryScreen.Width * UsableShare, isColumn);
+        var layout = PickerLayout.Create(windows.Select(GetShape).ToList(), screenWidth * UsableShare, isColumn);
         Width = layout.Width;
         Height = layout.Height;
         // The placement counts with the room that the other panels leave for their shadow.

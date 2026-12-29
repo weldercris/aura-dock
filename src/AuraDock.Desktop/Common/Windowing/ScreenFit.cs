@@ -11,11 +11,11 @@ internal static class ScreenFit
 
     // While the scale changes, WPF keeps the new size of a window without giving it to Windows, so an open window is placed in pixels.
     // Never in both ways: they round half a pixel differently, and the window would change size forever.
-    public static void FitTo(this Window window, Rect units)
+    public static void FitTo(this Window window, Rect units, double? otherScale = null)
     {
         if (window.IsVisible)
         {
-            var scale = PrimaryScreen.Scale;
+            var scale = otherScale ?? PrimaryScreen.Scale;
             var handle = new WindowInteropHelper(window).Handle;
             var pixels = new ScreenRect(units.Left * scale, units.Top * scale, units.Width * scale, units.Height * scale);
             // Windows only tells the new scale to a window at the back when the size of the window changes.

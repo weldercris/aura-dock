@@ -9,16 +9,20 @@ internal static class WindowPlatform
 {
     private static IWindowSurfaces? surfaces;
     private static IPointer? pointer;
+    private static IScreens? screens;
     private static IScreenMeter? screen;
 
     public static IWindowSurfaces Surfaces => surfaces ?? throw new InvalidOperationException("Call Attach first.");
     public static IPointer Pointer => pointer ?? throw new InvalidOperationException("Call Attach first.");
     public static IScreenMeter Screen => screen ?? throw new InvalidOperationException("Call Attach first.");
 
-    public static void Attach(IWindowSurfaces newSurfaces, IPointer newPointer, IScreenMeter newScreen)
+    public static IScreens Screens => screens ?? throw new InvalidOperationException("Call Attach first.");
+
+    public static void Attach(IWindowSurfaces newSurfaces, IPointer newPointer, IScreenMeter newScreen, IScreens newScreens)
     {
         surfaces = newSurfaces;
         pointer = newPointer;
         screen = newScreen;
+        screens = newScreens;
     }
 }

@@ -4,6 +4,12 @@
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## Não lançado
+
+### Adicionado
+
+- **Mostrar em todos os monitores**, em **Personalizar tema** > **Dock**, põe o dock em cada monitor e acompanha os que são conectados ou removidos. Uma janela em tela cheia esconde só o dock do monitor dela. Começa desligado. A barra com o relógio e a bandeja fica no monitor principal.
+
 ## [0.8.1] - 2026-12-28
 
 O Aura Dock acompanha a escala da tela enquanto está aberto, e as janelas minimizadas pousam no ícone delas.

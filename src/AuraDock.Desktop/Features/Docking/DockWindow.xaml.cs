@@ -17,6 +17,7 @@ using AuraDock.Domain.Theming.Windowing;
 using AuraDock.Domain.Theming;
 using AuraDock.Domain.Windowing;
 using AuraDock.UseCases.Shell;
+using AuraDock.UseCases.Windowing.Placement;
 
 namespace AuraDock.Desktop.Features.Docking;
 
@@ -57,6 +58,11 @@ public partial class DockWindow : Window
     public event Action<DockEntry>? EntryMiddleClicked;
     public event Action<DockEntry, int>? EntryScrolled;
     public event Action<DockEntry?, FrameworkElement>? MenuRequested;
+
+    // Null for the dock of the main screen.
+    internal ScreenArea? OtherScreen { get; set; }
+
+    internal Rect? OtherBounds => OtherScreen is { } screen ? ScreenAreas.ToUnits(screen) : null;
 
     private double ItemsStart => theme.HasPanel ? PanelPadding : SidePadding;
 
@@ -131,7 +137,7 @@ public partial class DockWindow : Window
         return new Rect(bounds.X + ((bounds.Width - size) / 2), bounds.Y + ((bounds.Height - size) / 2), size, size);
     }
 
-    internal void RestorePosition() => this.FitTo(DockPlacement.GetWindowBounds(theme));
+    internal void RestorePosition() => this.FitTo(DockPlacement.GetWindowBounds(theme, OtherBounds), OtherScreen?.Scale);
 
     private void ArrangeShelf()
     {
@@ -226,7 +232,7 @@ public partial class DockWindow : Window
 
     private IReadOnlyList<double> GetCenters(IReadOnlyList<DockEntry> entries)
     {
-        var bounds = DockPlacement.GetWindowBounds(theme);
+        var bounds = DockPlacement.GetWindowBounds(theme, OtherBounds);
         if (theme.HasPanel) return DockLayout.GetPanelCenters(entries, theme.Dock, bounds.Width, theme.Dock.EdgeDistance + PanelPadding);
         return theme.FillsSide
             ? DockLayout.GetWholeSideCenters(entries, theme.Dock, bounds.Height, SidePadding)
